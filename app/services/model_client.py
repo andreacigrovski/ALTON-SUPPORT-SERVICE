@@ -17,7 +17,7 @@ whichever provider is in use:
     - pricing: reported spend where the provider gives it, config prices otherwise
     - fault injection: the FAULT_* settings, so Sprint 3 works in either mode
 """
-
+import asyncio  
 import random
 import time
 from typing import List, Optional, Sequence, Tuple
@@ -37,9 +37,9 @@ def _maybe_fail(error_rate: float, message: str) -> None:
         raise ModelUnavailable(message)
 
 
-def _inject_latency() -> None:
+async def _inject_latency() -> None:
     if settings.fault_model_extra_latency > 0:
-        time.sleep(settings.fault_model_extra_latency)
+        await asyncio.sleep(settings.fault_model_extra_latency)
 
 
 def _price(tokens: int, per_1k: float, reported_cost: Optional[float]) -> float:
@@ -47,19 +47,24 @@ def _price(tokens: int, per_1k: float, reported_cost: Optional[float]) -> float:
     return reported_cost if reported_cost is not None else tokens / 1000 * per_1k
 
 
-def classify_urgency(text: str) -> Tuple[str, float]:
+async def classify_urgency(text: str) -> Tuple[str, float]:
     """Return (label, confidence) for a support ticket."""
     started = time.perf_counter()
     _maybe_fail(settings.fault_model_error_rate, "classifier returned 503")
-    _inject_latency()
+    await _inject_latency()
 
     if _using_openrouter():
         from .providers import openrouter_provider
 
-        label, confidence, tokens, cost = openrouter_provider.classify(text)
+        label, confidence, tokens, cost = await asyncio.to_thread(
+            openrouter_provider.classify, text
+        )
     else:
-        label, confidence, tokens = mock_provider.classify(text)
+        label, confidence, tokens = await asyncio.to_thread(
+            mock_provider.classify, text
+        )
         cost = None
+
 
     record(
         "classify",
@@ -70,18 +75,22 @@ def classify_urgency(text: str) -> Tuple[str, float]:
     return label, confidence
 
 
-def embed(texts: Sequence[str]) -> List[List[float]]:
+async def embed(texts: Sequence[str]) -> List[List[float]]:
     """Embed a batch of strings. Vectors come back unit length."""
     started = time.perf_counter()
     _maybe_fail(settings.fault_model_error_rate, "embedding endpoint returned 503")
-    _inject_latency()
+    await _inject_latency()
 
     if _using_openrouter():
         from .providers import openrouter_provider
 
-        vectors, tokens, cost = openrouter_provider.embed(texts)
+        vectors, tokens, cost = await asyncio.to_thread(
+            openrouter_provider.embed, texts
+        )
     else:
-        vectors, tokens = mock_provider.embed(texts)
+        vectors, tokens = await asyncio.to_thread(
+            mock_provider.embed, texts
+        )
         cost = None
 
     record(
@@ -93,18 +102,26 @@ def embed(texts: Sequence[str]) -> List[List[float]]:
     return vectors
 
 
-def generate(prompt: str, *, max_tokens: int = 400) -> str:
+async def generate(prompt: str, *, max_tokens: int = 400) -> str:
     """Generate an answer for a prompt."""
     started = time.perf_counter()
     _maybe_fail(settings.fault_model_error_rate, "generation endpoint returned 503")
-    _inject_latency()
+    await _inject_latency()
 
     if _using_openrouter():
         from .providers import openrouter_provider
 
-        answer, tokens, cost = openrouter_provider.generate(prompt, max_tokens=max_tokens)
+        answer, tokens, cost = await asyncio.to_thread(
+            openrouter_provider.generate,
+            prompt,
+            max_tokens=max_tokens,
+        )
     else:
-        answer, tokens = mock_provider.generate(prompt, max_tokens=max_tokens)
+        answer, tokens = await asyncio.to_thread(
+            mock_provider.generate,
+            prompt,
+            max_tokens=max_tokens,
+        )
         cost = None
 
     record(

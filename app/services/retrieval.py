@@ -24,7 +24,7 @@ def load_corpus() -> List[Dict]:
         return [json.loads(line) for line in handle if line.strip()]
 
 
-def search(query: str, top_k: int | None = None) -> List[Dict]:
+async def search(query: str, top_k: int | None = None) -> List[Dict]:
     """Return the top_k most similar help-centre articles for a query."""
     if settings.fault_retrieval_down:
         raise RetrievalUnavailable("help-centre index unreachable")
@@ -33,8 +33,8 @@ def search(query: str, top_k: int | None = None) -> List[Dict]:
     corpus = load_corpus()
 
     doc_texts = [f"{doc['title']} {doc['body']}" for doc in corpus]
-    doc_vectors = model_client.embed(doc_texts)
-    query_vector = model_client.embed([query])[0]
+    doc_vectors = await model_client.embed(doc_texts)
+    query_vector = (await model_client.embed([query]))[0]
 
     scored = [
         {**doc, "score": round(_cosine(query_vector, vector), 4)}
