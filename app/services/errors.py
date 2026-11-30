@@ -14,6 +14,10 @@ class DependencyError(RuntimeError):
 
 class ModelUnavailable(DependencyError):
     dependency = "model"
+    
+class TemporaryModelError(ModelUnavailable):
+    """A temporary model failure that can be retried."""
+    pass
 
 
 class RetrievalUnavailable(DependencyError):

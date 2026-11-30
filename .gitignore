@@ -5,3 +5,4 @@ __pycache__/
 logs/*.jsonl
 .pytest_cache/
 INSTRUCTOR_NOTES.md
+.DS_Store

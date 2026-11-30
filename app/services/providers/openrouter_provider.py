@@ -24,7 +24,7 @@ from typing import List, Optional, Sequence, Tuple
 import httpx
 
 from ...config import settings
-from ..errors import ModelUnavailable
+from ..errors import ModelUnavailable, TemporaryModelError
 
 _client: Optional[httpx.Client] = None
 
@@ -65,14 +65,27 @@ def _post(path: str, payload: dict) -> dict:
     """
     try:
         response = _http().post(path, json=payload)
+    except (httpx.TimeoutException, httpx.NetworkError) as exc:
+        raise TemporaryModelError(
+            f"Temporary network failure: {type(exc).__name__}"
+        ) from exc
     except httpx.HTTPError as exc:
-        raise ModelUnavailable(f"OpenRouter request failed: {type(exc).__name__}") from exc
+        raise ModelUnavailable(
+            f"OpenRouter request failed: {type(exc).__name__}"
+        ) from exc
+
+    if response.status_code in (408, 429, 500, 502, 503, 504):
+        raise TemporaryModelError(
+            f"Temporary OpenRouter failure: {response.status_code}"
+        )
 
     if response.status_code >= 400:
         detail = response.text[:200]
-        raise ModelUnavailable(f"OpenRouter returned {response.status_code}: {detail}")
-    return response.json()
+        raise ModelUnavailable(
+            f"OpenRouter returned {response.status_code}: {detail}"
+        )
 
+    return response.json()
 
 def _usage(body: dict) -> Tuple[int, Optional[float]]:
     """Return (total tokens, reported cost in USD if available)."""

@@ -13,11 +13,19 @@ from typing import Dict, Optional
 from ..config import DATA_DIR, settings
 from ..metrics import record
 from .errors import ToolUnavailable
+from .circuit_breaker import CircuitBreaker, CircuitOpen
+
 
 ACCOUNTS_PATH = DATA_DIR / "accounts.json"
+breaker = CircuitBreaker(
+    "account_lookup",
+    failure_threshold=5,
+    recovery_timeout=30.0,
+    counts_as_failure=(ToolUnavailable,),
+)
 
 
-async def lookup_account(account_id: str) -> Optional[Dict]:
+async def _lookup_account(account_id: str) -> Optional[Dict]:
     """Fetch account and tariff details. Returns None if the account is unknown."""
     started = time.perf_counter()
 
@@ -31,3 +39,9 @@ async def lookup_account(account_id: str) -> Optional[Dict]:
 
     record("account_lookup", time.perf_counter() - started)
     return accounts.get(account_id)
+async def lookup_account(account_id: str) -> Optional[Dict]:
+    """Fetch account details through the circuit breaker."""
+    try:
+        return await breaker.call(_lookup_account, account_id)
+    except CircuitOpen as exc:
+        raise ToolUnavailable(str(exc)) from exc

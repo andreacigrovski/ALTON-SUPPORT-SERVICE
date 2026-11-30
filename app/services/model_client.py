@@ -24,7 +24,7 @@ from typing import List, Optional, Sequence, Tuple
 
 from ..config import settings
 from ..metrics import record
-from .errors import ModelUnavailable
+from .errors import ModelUnavailable, TemporaryModelError
 from .providers import mock_provider
 
 
@@ -41,7 +41,20 @@ async def _inject_latency() -> None:
     if settings.fault_model_extra_latency > 0:
         await asyncio.sleep(settings.fault_model_extra_latency)
 
+async def _retry_model_call(func, *args, **kwargs):
+    max_attempts = 3
+    delay = 1.0
 
+    for attempt in range(max_attempts):
+        try:
+            return await asyncio.to_thread(func, *args, **kwargs)
+
+        except TemporaryModelError:
+            if attempt == max_attempts - 1:
+                raise
+
+            await asyncio.sleep(delay)
+            delay *= 2
 def _price(tokens: int, per_1k: float, reported_cost: Optional[float]) -> float:
     """Reported spend wins; otherwise price the tokens ourselves."""
     return reported_cost if reported_cost is not None else tokens / 1000 * per_1k
@@ -56,14 +69,22 @@ async def classify_urgency(text: str) -> Tuple[str, float]:
     if _using_openrouter():
         from .providers import openrouter_provider
 
-        label, confidence, tokens, cost = await asyncio.to_thread(
+        label, confidence, tokens, cost = await _retry_model_call(
             openrouter_provider.classify, text
         )
     else:
-        label, confidence, tokens = await asyncio.to_thread(
+        label, confidence, tokens = await _retry_model_call(
             mock_provider.classify, text
         )
         cost = None
+
+    record(
+        "classify",
+        time.perf_counter() - started,
+        tokens=tokens,
+        cost_usd=_price(tokens, settings.price_classify_usd_per_1k, cost),
+    )
+    return label, confidence
 
 
     record(
@@ -84,11 +105,11 @@ async def embed(texts: Sequence[str]) -> List[List[float]]:
     if _using_openrouter():
         from .providers import openrouter_provider
 
-        vectors, tokens, cost = await asyncio.to_thread(
+        vectors, tokens, cost = await _retry_model_call(
             openrouter_provider.embed, texts
         )
     else:
-        vectors, tokens = await asyncio.to_thread(
+        vectors, tokens = await _retry_model_call(
             mock_provider.embed, texts
         )
         cost = None
@@ -111,13 +132,13 @@ async def generate(prompt: str, *, max_tokens: int = 400) -> str:
     if _using_openrouter():
         from .providers import openrouter_provider
 
-        answer, tokens, cost = await asyncio.to_thread(
+        answer, tokens, cost = await _retry_model_call(
             openrouter_provider.generate,
             prompt,
             max_tokens=max_tokens,
         )
     else:
-        answer, tokens = await asyncio.to_thread(
+        answer, tokens = await _retry_model_call(
             mock_provider.generate,
             prompt,
             max_tokens=max_tokens,

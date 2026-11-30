@@ -1,0 +1,2 @@
+{"request_id":"15de81f08603","urgency":"medium","urgency_confidence":0.81,"answer":"Our help centre is temporarily unavailable. Please contact customer support for further assistance.","sources":[],"account":{"tariff":"Alton Fix 24","status":"active","last_invoice_eur":128.4,"region":"Bayern"},"processing_ms":321.6,"cost_eur":6e-06,"steps_ms":{"classify":66.49,"account_lookup":253.53}}
+HTTP status: 200

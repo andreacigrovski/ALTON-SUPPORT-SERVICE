@@ -17,6 +17,7 @@ from typing import Dict, List, Optional
 
 from ..config import settings
 from . import account_tool, model_client, retrieval
+from .errors import RetrievalUnavailable
 
 logger = logging.getLogger(__name__)
 
@@ -33,10 +34,18 @@ async def triage_ticket(
 
     account = await account_tool.lookup_account(account_id) if account_id else None
 
-    articles = await retrieval.search(ticket_text, top_k=top_k or settings.retrieval_top_k)
-
-    prompt = _build_prompt(ticket_text, articles, account)
-    answer = await model_client.generate(prompt)
+    try:
+        articles = await retrieval.search(ticket_text, top_k=top_k or settings.retrieval_top_k)
+    except RetrievalUnavailable:
+        logger.warning("Retrieval unavailable: degraded response")
+        articles = []
+        answer = (
+            "Our help centre is temporarily unavailable. "
+            "Please contact customer support for further assistance."
+        )
+    else:
+        prompt = _build_prompt(ticket_text, articles, account)
+        answer = await model_client.generate(prompt)
 
     return {
         "urgency": urgency,

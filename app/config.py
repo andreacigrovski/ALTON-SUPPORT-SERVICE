@@ -93,5 +93,20 @@ class Settings:
     fault_tool_error_rate: float = field(default_factory=lambda: _env_float("FAULT_TOOL_ERROR_RATE", 0.0))
     fault_tool_extra_latency: float = field(default_factory=lambda: _env_float("FAULT_TOOL_EXTRA_LATENCY", 0.0))
 
+    # --- Couchbase ---
+    couchbase_connection_string: str = field(
+        default_factory=lambda: 
+    os.getenv("COUCHBASE_CONNECTION_STRING", "")
+    )
+    couchbase_username: str = field(
+        default_factory=lambda: os.getenv("COUCHBASE_USERNAME", "")
+    )
+    couchbase_password: str = field(
+        default_factory=lambda: os.getenv("COUCHBASE_PASSWORD", "")
+    )
+    couchbase_bucket: str = field(
+        default_factory=lambda: os.getenv("COUCHBASE_BUCKET", "alton-support")
+    )
+
 
 settings = Settings()

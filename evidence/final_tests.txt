@@ -1,0 +1,37 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.0, pytest-8.4.2, pluggy-1.7.0 -- /Users/andreacigrovski/Mschool/ALTON-SUPPORT-SERVICE/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/andreacigrovski/Mschool/ALTON-SUPPORT-SERVICE
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 21 items
+
+tests/test_circuit_breaker.py::test_successful_request PASSED            [  4%]
+tests/test_circuit_breaker.py::test_circuit_opens_after_five_failures PASSED [  9%]
+tests/test_circuit_breaker.py::test_open_circuit_blocks_requests PASSED  [ 14%]
+tests/test_circuit_breaker.py::test_circuit_recovers_after_timeout PASSED [ 19%]
+tests/test_circuit_breaker.py::test_account_lookup_integration PASSED    [ 23%]
+tests/test_circuit_breaker.py::test_failed_recovery_reopens_circuit PASSED [ 28%]
+tests/test_circuit_breaker.py::test_concurrent_requests_blocked PASSED   [ 33%]
+tests/test_openrouter_provider.py::test_classification_parses_the_models_json PASSED [ 38%]
+tests/test_openrouter_provider.py::test_classification_survives_a_model_that_ignores_the_format PASSED [ 42%]
+tests/test_openrouter_provider.py::test_reported_cost_is_used_instead_of_the_fallback_price PASSED [ 47%]
+tests/test_openrouter_provider.py::test_embeddings_come_back_in_order_and_unit_length PASSED [ 52%]
+tests/test_openrouter_provider.py::test_a_missing_key_is_a_dependency_failure_not_a_crash PASSED [ 57%]
+tests/test_retry.py::test_retry_recovers PASSED                          [ 61%]
+tests/test_retry.py::test_retry_exhausted PASSED                         [ 66%]
+tests/test_retry.py::test_permanent_error_not_retried PASSED             [ 71%]
+tests/test_smoke.py::test_triage_returns_a_complete_answer PASSED        [ 76%]
+tests/test_smoke.py::test_account_lookup_runs_only_when_an_account_id_is_sent PASSED [ 80%]
+tests/test_smoke.py::test_urgency_classification_separates_an_outage_from_a_billing_question PASSED [ 85%]
+tests/test_smoke.py::test_short_input_is_rejected PASSED                 [ 90%]
+tests/test_smoke.py::test_top_k_controls_how_many_articles_come_back[1] PASSED [ 95%]
+tests/test_smoke.py::test_top_k_controls_how_many_articles_come_back[5] PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/starlette/testclient.py:37
+  /Users/andreacigrovski/Mschool/ALTON-SUPPORT-SERVICE/.venv/lib/python3.13/site-packages/starlette/testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 21 passed, 1 warning in 8.75s =========================

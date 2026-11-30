@@ -1,0 +1,18 @@
+Embedding cache MISS or unavailable
+Embedding cache HIT
+Query: My direct debit was taken twice.
+WITHOUT CACHE: [('Setting up a direct debit', 0.3536), ('Double direct debit collection', 0.2667), ('Changing your monthly instalment', 0.2301)]
+WITH CACHE: [('Setting up a direct debit', 0.3536), ('Double direct debit collection', 0.2667), ('Changing your monthly instalment', 0.2301)]
+Results identical: True
+Embedding cache HIT
+Embedding cache HIT
+Query: How can I cancel my contract?
+WITHOUT CACHE: [('Setting up a direct debit', 0.1581), ('Smell of gas', 0.1525), ('Cancelling your contract', 0.1491)]
+WITH CACHE: [('Setting up a direct debit', 0.1581), ('Smell of gas', 0.1525), ('Cancelling your contract', 0.1491)]
+Results identical: True
+Embedding cache HIT
+Embedding cache HIT
+Query: I cannot access my account.
+WITHOUT CACHE: [('Power outage in your area', 0.2449), ('Updating your bank details', 0.1901), ('No heating or hot water', 0.1782)]
+WITH CACHE: [('Power outage in your area', 0.2449), ('Updating your bank details', 0.1901), ('No heating or hot water', 0.1782)]
+Results identical: True

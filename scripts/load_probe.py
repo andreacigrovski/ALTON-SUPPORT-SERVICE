@@ -75,6 +75,7 @@ async def run(url: str, total: int, concurrency: int, seed: int) -> None:
     if latencies:
         print(f"latency p50     {statistics.median(latencies):.0f} ms")
         print(f"latency p95     {pct(95):.0f} ms")
+        print(f"latency p99     {pct(99):.0f} ms")
         print(f"latency max     {latencies[-1]:.0f} ms")
     print(f"cost total      EUR {sum(r['cost_eur'] for r in results):.4f}")
     if ok:

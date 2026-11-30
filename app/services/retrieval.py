@@ -14,6 +14,7 @@ from typing import Dict, List
 
 from ..config import DATA_DIR, settings
 from . import model_client
+from .embedding_cache import get_corpus_embeddings
 from .errors import RetrievalUnavailable
 
 CORPUS_PATH = DATA_DIR / "help_center.jsonl"
@@ -33,7 +34,7 @@ async def search(query: str, top_k: int | None = None) -> List[Dict]:
     corpus = load_corpus()
 
     doc_texts = [f"{doc['title']} {doc['body']}" for doc in corpus]
-    doc_vectors = await model_client.embed(doc_texts)
+    doc_vectors = await get_corpus_embeddings(doc_texts)
     query_vector = (await model_client.embed([query]))[0]
 
     scored = [

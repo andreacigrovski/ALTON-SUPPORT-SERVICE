@@ -1,0 +1,12 @@
+
+requests        100 at concurrency 5
+wall clock      24.19 s
+throughput      4.13 req/s
+success         100   failed 0
+latency p50     1162 ms
+latency p95     1202 ms
+latency p99     2247 ms
+latency max     2270 ms
+cost total      EUR 0.4939
+cost per req    EUR 0.00494
+

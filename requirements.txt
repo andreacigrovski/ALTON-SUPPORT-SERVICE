@@ -3,3 +3,5 @@ uvicorn[standard]==0.34.*
 pydantic==2.*
 httpx==0.28.*
 pytest==8.*
+couchbase==4.6.4
+pytest-asyncio==1.5.0
